@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title><%= typeof title !== 'undefined' ? title + ' — ' : '' %>Novyx Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/dashboard.css" />
+</head>
+<body>
+<div class="layout">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-logo">
+      <span>✦</span> Novyx
+    </div>
+
+    <div class="sidebar-section">
+      <div class="sidebar-section-title">Geral</div>
+      <a href="/dashboard" class="sidebar-link <%= typeof activePage !== 'undefined' && activePage === 'dashboard' ? 'active' : '' %>">
+        <span class="icon">🏠</span> Meus Servidores
+      </a>
+      <a href="/profile" class="sidebar-link <%= typeof activePage !== 'undefined' && activePage === 'profile' ? 'active' : '' %>">
+        <span class="icon">👤</span> Meu Perfil
+      </a>
+    </div>
+
+    <% if (typeof guild !== 'undefined' && guild) { %>
+    <div class="sidebar-section">
+      <div class="sidebar-section-title">Servidor</div>
+      <a href="/dashboard/<%= guild.id %>" class="sidebar-link <%= typeof activePage !== 'undefined' && activePage === 'server' ? 'active' : '' %>">
+        <span class="icon">⚙️</span> Configurações
+      </a>
+      <a href="/dashboard/<%= guild.id %>#warns" class="sidebar-link">
+        <span class="icon">⚠️</span> Advertências
+      </a>
+      <a href="/dashboard/<%= guild.id %>#ranking" class="sidebar-link">
+        <span class="icon">🏆</span> Ranking
+      </a>
+    </div>
+    <% } %>
+
+    <div class="sidebar-user">
+      <img src="https://cdn.discordapp.com/avatars/<%= user.id %>/<%= user.avatar %>.png?size=64"
+           onerror="this.src='https://cdn.discordapp.com/embed/avatars/0.png'"
+           alt="Avatar" />
+      <div>
+        <div class="name"><%= user.username %></div>
+        <div class="tag">#<%= user.discriminator || '0' %></div>
+      </div>
+      <a href="/logout" style="margin-left:auto;color:var(--text-muted);font-size:1.1rem" title="Sair">🚪</a>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <div class="main">

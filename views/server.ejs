@@ -1,0 +1,210 @@
+<%- include('partials/header', { title: guild.name, activePage: 'server', guild }) %>
+
+<div class="topbar">
+  <div style="display:flex;align-items:center;gap:.75rem">
+    <% if (guild.icon) { %>
+      <img src="https://cdn.discordapp.com/icons/<%= guild.id %>/<%= guild.icon %>.png"
+           style="width:36px;height:36px;border-radius:10px" alt="" />
+    <% } %>
+    <h1><%= guild.name %></h1>
+  </div>
+  <a href="/dashboard" class="btn btn-outline btn-sm">← Voltar</a>
+</div>
+
+<div class="content">
+
+  <!-- Stats rápidos do servidor -->
+  <div class="cards-grid">
+    <div class="card">
+      <div class="card-icon">👥</div>
+      <div class="card-value"><%= serverStats.totalUsers %></div>
+      <div class="card-label">Usuários registrados</div>
+    </div>
+    <div class="card">
+      <div class="card-icon">⚠️</div>
+      <div class="card-value"><%= serverStats.totalWarns %></div>
+      <div class="card-label">Advertências totais</div>
+    </div>
+    <div class="card">
+      <div class="card-icon">🔧</div>
+      <div class="card-value"><%= config.prefix || '>' %></div>
+      <div class="card-label">Prefixo atual</div>
+    </div>
+    <div class="card">
+      <div class="card-icon">👋</div>
+      <div class="card-value"><%= config.welcome_channel ? 'Ativo' : 'Inativo' %></div>
+      <div class="card-label">Canal de boas-vindas</div>
+    </div>
+  </div>
+
+  <!-- Tabs -->
+  <div style="display:flex;gap:.5rem;margin-bottom:1.5rem;flex-wrap:wrap">
+    <button class="btn btn-primary btn-sm tab-btn active" data-tab="tab-config">⚙️ Configurações</button>
+    <button class="btn btn-outline btn-sm tab-btn" data-tab="tab-warns">⚠️ Advertências</button>
+    <button class="btn btn-outline btn-sm tab-btn" data-tab="tab-ranking">🏆 Ranking</button>
+  </div>
+
+  <!-- TAB: CONFIGURAÇÕES -->
+  <div id="tab-config" class="tab-pane active">
+    <div class="section">
+      <div class="section-header">
+        <h2>⚙️ Configurações do Servidor</h2>
+      </div>
+      <div class="section-body">
+        <form id="config-form" data-guild="<%= guild.id %>">
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:1.5rem">
+
+            <div>
+              <div class="form-group">
+                <label>🔧 Prefixo</label>
+                <input type="text" name="prefix" class="form-control"
+                       value="<%= config.prefix || '>' %>"
+                       maxlength="5" placeholder=">" />
+                <small style="color:var(--text-muted);font-size:.78rem;margin-top:.3rem;display:block">
+                  Máximo 5 caracteres. Também funciona com /
+                </small>
+              </div>
+
+              <div class="form-group">
+                <label>👋 ID do Canal de Boas-vindas</label>
+                <input type="text" name="welcome_channel" class="form-control"
+                       value="<%= config.welcome_channel || '' %>"
+                       placeholder="Ex: 1234567890123456789" />
+                <small style="color:var(--text-muted);font-size:.78rem;margin-top:.3rem;display:block">
+                  Ative o modo desenvolvedor no Discord para copiar o ID do canal.
+                </small>
+              </div>
+            </div>
+
+            <div>
+              <div class="form-group">
+                <label>📝 Mensagem de Boas-vindas</label>
+                <textarea name="welcome_msg" class="form-control" rows="4"
+                          placeholder="Ex: Bem-vindo {user}! Você é o membro #{count}"><%= config.welcome_msg || '' %></textarea>
+                <small style="color:var(--text-muted);font-size:.78rem;margin-top:.3rem;display:block">
+                  Variáveis: <code>{user}</code> <code>{username}</code> <code>{server}</code> <code>{count}</code>
+                </small>
+              </div>
+            </div>
+
+          </div>
+
+          <div style="margin-top:1rem">
+            <button type="submit" class="btn btn-primary">💾 Salvar Configurações</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB: ADVERTÊNCIAS -->
+  <div id="tab-warns" class="tab-pane" style="display:none">
+    <div class="section">
+      <div class="section-header">
+        <h2>⚠️ Advertências Recentes</h2>
+        <small style="color:var(--text-muted)">Últimas 20 advertências</small>
+      </div>
+      <div class="section-body" style="padding:0;overflow-x:auto">
+        <% if (!warns.length) { %>
+          <p style="color:var(--text-muted);text-align:center;padding:2rem">
+            ✅ Nenhuma advertência registrada.
+          </p>
+        <% } else { %>
+          <table class="table">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Usuário</th>
+                <th>Motivo</th>
+                <th>Moderador</th>
+                <th>Data</th>
+                <th>Ação</th>
+              </tr>
+            </thead>
+            <tbody>
+              <% warns.forEach((w, i) => { %>
+                <tr>
+                  <td style="color:var(--text-muted)">#<%= w.id %></td>
+                  <td><div class="user-cell"><div class="avatar">👤</div><code><%= w.user_id %></code></div></td>
+                  <td><%= w.reason %></td>
+                  <td><code><%= w.mod_id %></code></td>
+                  <td style="color:var(--text-muted);font-size:.82rem"><%= new Date(w.created_at * 1000).toLocaleString('pt-BR') %></td>
+                  <td>
+                    <button class="btn btn-danger btn-sm btn-remove-warn"
+                            data-warn="<%= w.id %>"
+                            data-guild="<%= guild.id %>">
+                      🗑️ Remover
+                    </button>
+                  </td>
+                </tr>
+              <% }) %>
+            </tbody>
+          </table>
+        <% } %>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB: RANKING -->
+  <div id="tab-ranking" class="tab-pane" style="display:none">
+    <div class="section">
+      <div class="section-header">
+        <h2>🏆 Ranking do Servidor</h2>
+        <small style="color:var(--text-muted)">Top 10 por nível</small>
+      </div>
+      <div class="section-body" style="padding:0;overflow-x:auto">
+        <% if (!ranking.length) { %>
+          <p style="color:var(--text-muted);text-align:center;padding:2rem">
+            Nenhum dado de ranking ainda.
+          </p>
+        <% } else { %>
+          <table class="table">
+            <thead>
+              <tr>
+                <th>Pos.</th>
+                <th>Usuário</th>
+                <th>Nível</th>
+                <th>XP</th>
+                <th>Mensagens</th>
+                <th>Nóvs</th>
+              </tr>
+            </thead>
+            <tbody>
+              <% const medals = ['🥇','🥈','🥉']; %>
+              <% ranking.forEach((r, i) => { %>
+                <tr>
+                  <td style="font-size:1.2rem"><%= medals[i] || `#${i+1}` %></td>
+                  <td><div class="user-cell"><div class="avatar">👤</div><code><%= r.user_id %></code></div></td>
+                  <td><span class="badge badge-success">Nv. <%= r.level %></span></td>
+                  <td><%= r.xp %> XP</td>
+                  <td><%= (r.messages || 0).toLocaleString('pt-BR') %></td>
+                  <td>🪙 <%= (r.coins || 0).toLocaleString('pt-BR') %></td>
+                </tr>
+              <% }) %>
+            </tbody>
+          </table>
+        <% } %>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+// Ativa a tab correta se vier por âncora
+const hash = window.location.hash;
+if (hash === '#warns') document.querySelector('[data-tab="tab-warns"]')?.click();
+if (hash === '#ranking') document.querySelector('[data-tab="tab-ranking"]')?.click();
+
+// Esconde todas as panes e mostra só a ativa
+document.querySelectorAll('.tab-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.tab-pane').forEach(p => p.style.display = 'none');
+    document.getElementById(btn.dataset.tab).style.display = 'block';
+    document.querySelectorAll('.tab-btn').forEach(b => { b.classList.remove('btn-primary'); b.classList.add('btn-outline'); });
+    btn.classList.add('btn-primary'); btn.classList.remove('btn-outline');
+  });
+});
+</script>
+
+<%- include('partials/footer') %>

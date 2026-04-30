@@ -1,0 +1,102 @@
+<%- include('partials/header', { title: 'Meu Perfil', activePage: 'profile' }) %>
+
+<div class="topbar">
+  <h1>👤 Meu Perfil</h1>
+</div>
+
+<div class="content">
+  <div style="display:grid;grid-template-columns:320px 1fr;gap:1.5rem;align-items:start">
+
+    <!-- Card perfil -->
+    <div class="card" style="text-align:center">
+      <img src="https://cdn.discordapp.com/avatars/<%= user.id %>/<%= user.avatar %>.png?size=128"
+           onerror="this.src='https://cdn.discordapp.com/embed/avatars/0.png'"
+           style="width:80px;height:80px;border-radius:50%;margin-bottom:1rem" />
+      <div style="font-size:1.2rem;font-weight:800"><%= user.username %></div>
+      <div style="color:var(--text-muted);font-size:.85rem;margin-bottom:1.2rem">
+        <%= userData?.bio || 'Sem bio. Use >bio no Discord.' %>
+      </div>
+
+      <% if (userData) { %>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:.75rem;text-align:center">
+          <div class="card" style="padding:.75rem">
+            <div style="font-size:1.3rem;font-weight:800;color:var(--primary)"><%= userData.level %></div>
+            <div style="font-size:.75rem;color:var(--text-muted)">Nível</div>
+          </div>
+          <div class="card" style="padding:.75rem">
+            <div style="font-size:1.3rem;font-weight:800;color:var(--primary)"><%= userData.rep %></div>
+            <div style="font-size:.75rem;color:var(--text-muted)">Reputação</div>
+          </div>
+          <div class="card" style="padding:.75rem">
+            <div style="font-size:1.1rem;font-weight:800;color:#ffd700">🪙 <%= (userData.coins||0).toLocaleString('pt-BR') %></div>
+            <div style="font-size:.75rem;color:var(--text-muted)">Carteira</div>
+          </div>
+          <div class="card" style="padding:.75rem">
+            <div style="font-size:1.1rem;font-weight:800;color:#ffd700">🏦 <%= (userData.bank||0).toLocaleString('pt-BR') %></div>
+            <div style="font-size:.75rem;color:var(--text-muted)">Banco</div>
+          </div>
+        </div>
+
+        <% if (marriage) { %>
+          <div style="margin-top:1rem;background:rgba(255,105,180,.1);border:1px solid rgba(255,105,180,.2);border-radius:10px;padding:.75rem;font-size:.9rem">
+            💍 Casado(a) com <strong><code><%= marriage.user1_id === user.id ? marriage.user2_id : marriage.user1_id %></code></strong>
+          </div>
+        <% } %>
+      <% } else { %>
+        <p style="color:var(--text-muted);font-size:.9rem">Você ainda não usou nenhum comando no bot.</p>
+      <% } %>
+    </div>
+
+    <!-- Inventário + XP -->
+    <div>
+      <% if (userData) { %>
+        <!-- XP Bar -->
+        <div class="section" style="margin-bottom:1.5rem">
+          <div class="section-header"><h2>⭐ XP & Nível</h2></div>
+          <div class="section-body">
+            <div style="display:flex;justify-content:space-between;margin-bottom:.5rem;font-size:.9rem">
+              <span>Nível <strong><%= userData.level %></strong></span>
+              <span style="color:var(--text-muted)"><%= userData.xp %> / <%= userData.level * 100 %> XP</span>
+            </div>
+            <div style="background:var(--dark4);border-radius:50px;height:12px;overflow:hidden">
+              <div style="height:100%;background:linear-gradient(90deg,var(--primary),var(--accent));border-radius:50px;width:<%= Math.floor((userData.xp / (userData.level * 100)) * 100) %>%;transition:width .5s ease"></div>
+            </div>
+            <div style="margin-top:1rem;display:grid;grid-template-columns:repeat(3,1fr);gap:.75rem;text-align:center">
+              <div><div style="font-weight:700"><%= userData.level %></div><div style="font-size:.8rem;color:var(--text-muted)">Nível global</div></div>
+              <div><div style="font-weight:700"><%= userData.xp %></div><div style="font-size:.8rem;color:var(--text-muted)">XP atual</div></div>
+              <div><div style="font-weight:700"><%= userData.level * 100 - userData.xp %></div><div style="font-size:.8rem;color:var(--text-muted)">XP para próximo</div></div>
+            </div>
+          </div>
+        </div>
+      <% } %>
+
+      <!-- Inventário -->
+      <div class="section">
+        <div class="section-header"><h2>🎒 Inventário</h2></div>
+        <div class="section-body">
+          <% if (!inventory.length) { %>
+            <p style="color:var(--text-muted);text-align:center;padding:1rem">
+              Inventário vazio. Compre itens com <code>>comprar</code> no Discord.
+            </p>
+          <% } else { %>
+            <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:1rem">
+              <% inventory.forEach(item => { %>
+                <div class="card" style="text-align:center;padding:1.2rem">
+                  <div style="font-size:2rem;margin-bottom:.5rem"><%= item.emoji || '📦' %></div>
+                  <div style="font-weight:700;font-size:.9rem"><%= item.name || item.item_id %></div>
+                  <div style="color:var(--text-muted);font-size:.8rem;margin-top:.2rem"><%= item.description || '' %></div>
+                  <div style="margin-top:.6rem">
+                    <span class="badge badge-success">x<%= item.amount %></span>
+                  </div>
+                </div>
+              <% }) %>
+            </div>
+          <% } %>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<%- include('partials/footer') %>

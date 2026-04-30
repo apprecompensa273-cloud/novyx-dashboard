@@ -1,0 +1,88 @@
+<%- include('partials/header', { title: 'Meus Servidores', activePage: 'dashboard' }) %>
+
+<div class="topbar">
+  <h1>🏠 Meus Servidores</h1>
+  <div class="topbar-right">
+    <% if (stats.online) { %>
+      <span class="badge badge-success">● Online · <%= stats.ping %>ms</span>
+    <% } else { %>
+      <span class="badge badge-danger">● Bot offline</span>
+    <% } %>
+  </div>
+</div>
+
+<div class="content">
+
+  <!-- Stats rápidos -->
+  <div class="cards-grid">
+    <div class="card">
+      <div class="card-icon">🏠</div>
+      <div class="card-value"><%= stats.guilds || '—' %></div>
+      <div class="card-label">Servidores totais do bot</div>
+    </div>
+    <div class="card">
+      <div class="card-icon">👥</div>
+      <div class="card-value"><%= (stats.users || 0).toLocaleString('pt-BR') %></div>
+      <div class="card-label">Usuários alcançados</div>
+    </div>
+    <div class="card">
+      <div class="card-icon">⚡</div>
+      <div class="card-value"><%= stats.commands || '—' %></div>
+      <div class="card-label">Comandos disponíveis</div>
+    </div>
+    <div class="card">
+      <div class="card-icon">🛡️</div>
+      <div class="card-value"><%= guilds.length %></div>
+      <div class="card-label">Servidores que você gerencia</div>
+    </div>
+  </div>
+
+  <!-- Lista de servidores -->
+  <div class="section">
+    <div class="section-header">
+      <h2>Seus Servidores</h2>
+      <small style="color:var(--text-muted)">Somente onde você tem permissão de gerenciar</small>
+    </div>
+    <div class="section-body">
+      <% if (!guilds.length) { %>
+        <p style="color:var(--text-muted);text-align:center;padding:2rem">
+          Nenhum servidor encontrado onde você tem permissão de gerenciar.
+        </p>
+      <% } else { %>
+        <div class="guilds-grid">
+          <% guilds.forEach(g => { %>
+            <div class="guild-card">
+              <div class="guild-icon">
+                <% if (g.icon) { %>
+                  <img src="https://cdn.discordapp.com/icons/<%= g.id %>/<%= g.icon %>.png" alt="<%= g.name %>" />
+                <% } else { %>
+                  <%= g.name.charAt(0).toUpperCase() %>
+                <% } %>
+              </div>
+              <div class="guild-info">
+                <div class="name"><%= g.name %></div>
+                <div class="members">
+                  <% if (g.hasBot) { %>
+                    <span style="color:var(--success)">● Bot ativo</span>
+                  <% } else { %>
+                    <span style="color:var(--text-muted)">● Bot não adicionado</span>
+                  <% } %>
+                </div>
+              </div>
+              <div class="guild-actions">
+                <% if (g.hasBot) { %>
+                  <a href="/dashboard/<%= g.id %>" class="btn btn-primary btn-sm">Gerenciar</a>
+                <% } else { %>
+                  <a href="https://discord.com/oauth2/authorize?client_id=<%= process.env.DISCORD_CLIENT_ID %>&scope=bot&permissions=8&guild_id=<%= g.id %>" target="_blank" class="btn btn-outline btn-sm">+ Adicionar</a>
+                <% } %>
+              </div>
+            </div>
+          <% }) %>
+        </div>
+      <% } %>
+    </div>
+  </div>
+
+</div>
+
+<%- include('partials/footer') %>
