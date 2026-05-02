@@ -16,9 +16,73 @@ const app  = express();
 const PORT = process.env.PORT || 4000;
 
 // ── BANCO DE DADOS ────────────────────────────────────────────────────────────
-const dbPath = process.env.DB_PATH || path.join(__dirname, "../novyx/data/novyx.db");
+const fs = require("fs");
+const dbPath = process.env.DB_PATH || path.join(__dirname, "data", "novyx.db");
+
+// Cria a pasta data se não existir
+const dbDir = path.dirname(dbPath);
+if (!fs.existsSync(dbDir)) fs.mkdirSync(dbDir, { recursive: true });
+
 const db = new Database(dbPath);
 db.pragma("journal_mode = WAL");
+
+// Cria as tabelas se não existirem (banco novo)
+db.exec(`
+  CREATE TABLE IF NOT EXISTS guilds (
+    guild_id TEXT PRIMARY KEY,
+    prefix TEXT NOT NULL DEFAULT '>',
+    welcome_channel TEXT,
+    welcome_msg TEXT,
+    created_at INTEGER NOT NULL DEFAULT (unixepoch())
+  );
+  CREATE TABLE IF NOT EXISTS users (
+    user_id TEXT PRIMARY KEY,
+    coins INTEGER NOT NULL DEFAULT 0,
+    bank INTEGER NOT NULL DEFAULT 0,
+    xp INTEGER NOT NULL DEFAULT 0,
+    level INTEGER NOT NULL DEFAULT 1,
+    rep INTEGER NOT NULL DEFAULT 0,
+    streak INTEGER NOT NULL DEFAULT 0,
+    bio TEXT DEFAULT '',
+    created_at INTEGER NOT NULL DEFAULT (unixepoch())
+  );
+  CREATE TABLE IF NOT EXISTS guild_users (
+    guild_id TEXT NOT NULL,
+    user_id TEXT NOT NULL,
+    xp INTEGER NOT NULL DEFAULT 0,
+    level INTEGER NOT NULL DEFAULT 1,
+    messages INTEGER NOT NULL DEFAULT 0,
+    PRIMARY KEY (guild_id, user_id)
+  );
+  CREATE TABLE IF NOT EXISTS warns (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    guild_id TEXT NOT NULL,
+    user_id TEXT NOT NULL,
+    mod_id TEXT NOT NULL,
+    reason TEXT NOT NULL DEFAULT 'Sem motivo',
+    created_at INTEGER NOT NULL DEFAULT (unixepoch())
+  );
+  CREATE TABLE IF NOT EXISTS inventory (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    user_id TEXT NOT NULL,
+    item_id TEXT NOT NULL,
+    amount INTEGER NOT NULL DEFAULT 1,
+    UNIQUE(user_id, item_id)
+  );
+  CREATE TABLE IF NOT EXISTS shop (
+    item_id TEXT PRIMARY KEY,
+    name TEXT NOT NULL,
+    description TEXT NOT NULL,
+    price INTEGER NOT NULL,
+    emoji TEXT DEFAULT '📦'
+  );
+  CREATE TABLE IF NOT EXISTS marriages (
+    user1_id TEXT NOT NULL,
+    user2_id TEXT NOT NULL,
+    created_at INTEGER NOT NULL DEFAULT (unixepoch()),
+    PRIMARY KEY (user1_id, user2_id)
+  );
+`);
 
 // ── CONFIGURAÇÃO DO EJS ───────────────────────────────────────────────────────
 app.set("view engine", "ejs");
